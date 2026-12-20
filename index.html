@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Vitrail</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%231d3f94'/><path d='M36 168V78Q40 30 90 12Q140 30 144 78V168Z' fill='%2317161a'/><path d='M44 162V80Q48 40 90 21Q132 40 136 80V162Z' fill='%232c63c9'/><path d='M90 21Q132 40 136 80V162H90Z' fill='%231f4aa8'/><path d='M44 110H136M44 140H90M90 60H136' stroke='%2317161a' stroke-width='3'/><path d='M44 80Q60 92 90 80' stroke='%2317161a' stroke-width='3' fill='none'/><circle cx='90' cy='82' r='30' fill='%23b5182f' stroke='%2317161a' stroke-width='3'/><circle cx='90' cy='82' r='17' fill='%23f6cf5c' stroke='%2317161a' stroke-width='3'/><path d='M84 40H96V74H120V86H96V150H84V86H60V74H84Z' fill='%23f6cf5c' stroke='%2317161a' stroke-width='3.500' stroke-linejoin='round'/></svg>
+">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Vitrail">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#1d3f94">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--wall:light-dark(#c3bfb8,#26272c);--joint:light-dark(#aea9a1,#34353b);--bg:light-dark(#e9e7e3,#191a1e);--ink:light-dark(#211f24,#eeebe6);--soft:light-dark(#55515a,#b3afb0);--line:light-dark(#bab5ae,#44454d);--field:light-dark(#fbfaf8,#25262c);--blue:light-dark(#1d3f94,#8fabf2);--onblue:light-dark(#fff,#12162a);--ruby:light-dark(#9c1730,#f08a97);--lead:#17161a;--stone:light-dark(#ded9d0,#4a4a50);--stone2:light-dark(#8f897f,#141519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 "Alegreya Sans",Optima,Candara,sans-serif;overflow-x:clip}
+h1,h2{font-family:Grenze,"Palatino Linotype",Palatino,serif;font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:25px}
+p{margin:0}button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+#stage{background:var(--wall) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='112'%3E%3Cpath d='M0 .5H180M0 56.5H180M50 0V56M140 56V112' stroke='%23000' stroke-opacity='.13' fill='none'/%3E%3C/svg%3E");display:grid;place-items:center;padding:18px 16px 0;position:relative}
+#stage svg{display:block;height:clamp(270px,44vh,460px);width:auto;max-width:100%}
+body.in #stage svg{height:clamp(220px,36vh,460px)}
+#sill{height:14px;background:var(--stone);border-bottom:5px solid var(--stone2);align-self:end;width:min(86%,420px)}
+#panel{padding:24px max(20px,5vw) 36px;width:100%;max-width:660px;margin-inline:auto;display:flex;flex-direction:column;gap:18px}
+@media(min-width:760px){#app{grid-template:1fr/minmax(0,46fr) minmax(0,54fr)}#stage{position:sticky;top:0;height:100vh;height:100dvh;align-content:center}#stage svg,body.in #stage svg{height:auto;max-height:80vh;width:min(92%,480px)}#panel{justify-content:center;padding-block:40px}}
+.pane{opacity:.1;transition:opacity 1.5s ease}.pane.on{opacity:1}
+#halo{animation:breathe 6s ease-in-out infinite}@keyframes breathe{50%{opacity:.62}}
+.bead{fill:#5f7fc9;transition:fill .5s,r .5s}.bead.done{fill:#f4efe4}.bead.now{fill:#f2c14a}
+#arcade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin-top:4px}
+#arcade button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:500;font-size:17px;line-height:1.15}
+#arcade svg{width:100%;max-width:112px;filter:none;transition:transform .25s}
+#arcade button:hover svg{transform:translateY(-4px)}
+.lead{color:var(--soft)}
+.vow{background:var(--field);border:1px solid var(--line);padding:14px 16px;display:grid;gap:10px}
+.vow q{font:500 22px/1.25 Grenze,Palatino,serif;quotes:"« " " »";overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{background:var(--blue);color:var(--onblue);border:0;border-radius:4px;padding:10px 26px;font-weight:700;font-size:18px}
+.btn.alt{background:none;color:var(--ink);border:1.5px solid var(--line);font-weight:500}
+.back{align-self:flex-start;background:none;border:0;padding:0;color:var(--blue);font-weight:700}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:5px;background:var(--line);transition:background .8s}.steps i.on{background:var(--ruby)}
+textarea{width:100%;min-height:130px;background:var(--field);border:1.5px solid var(--line);border-radius:4px;padding:12px 14px;resize:vertical}
+.pray{white-space:pre-line;font-size:19px}
+.list{display:grid;border-top:1px solid var(--line)}
+.list>*{border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:13px 0}
+summary{cursor:pointer;font:500 22px/1.3 Grenze,Palatino,serif;min-height:32px}details .pray{padding-top:8px}
+label.ck{display:flex;gap:12px;align-items:flex-start;min-height:48px}label.ck input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--blue)}
+.station{display:flex;gap:18px;align-items:center}.station svg{flex:none;width:clamp(124px,36vw,180px)}.station h1{font-size:clamp(26px,5vw,38px)}
+.mrow{display:flex;gap:14px;align-items:center}.mrow svg{width:46px;flex:none}
+#arcade button:last-child:nth-child(3n+1){grid-column:2}
+.srch{display:flex;gap:10px}.srch input{flex:1;font:inherit;font-size:17px;color:inherit;padding:10px 14px;background:var(--field);border:1.5px solid var(--line);border-radius:4px;min-height:48px}.srch .btn{padding-inline:18px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.books button,.chs button{background:var(--field);border:1px solid var(--line);border-radius:4px;padding:8px 10px;text-align:left;font-size:16px;line-height:1.2}.chs button{text-align:center}
+.txt p{margin:0 0 10px}.txt sup{color:var(--ruby);font-weight:700;font-size:13px;margin-right:5px}.txt p.hit{background:light-dark(#f6e7b4,#4a3d17);margin-inline:-8px;padding:4px 8px}
+mark{background:light-dark(#f6d96a,#7a5d10);color:inherit;padding:0 1px}.vr{display:grid;gap:4px}.vr b{font:500 19px/1.2 Grenze,Palatino,serif}
+.small{font-size:15px;color:var(--soft)}
+.entry{display:grid;gap:8px}.entry p{overflow-wrap:anywhere;white-space:pre-line}.entry b{display:block;font-size:15px;color:var(--soft);font-weight:500}
+.fade{animation:f .7s ease}@keyframes f{from{opacity:0}}
+</style>
+<div id="app"><div id="stage" role="img" aria-label="Vitrail du Christ en croix"></div><main id="panel" tabindex="-1" style="outline:0"><h1>Vitrail</h1></main></div>
+<script>
+{
+const $=s=>document.querySelector(s),panel=$('#panel'),stage=$('#stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- vitrail ---------- */
+const ARCH='M20 430V160Q22 66 150 10Q278 66 280 160V430Z';
+const rnd=(n=>()=>(n=n*16807%2147483647)/2147483647)(73);
+const pal=[['#f6cf5c','#f2b53c','#fbe08d'],['#e98a2d','#d9542b','#f0b03f'],['#b5182f','#8f1230','#d23a3c'],['#2c5fc4','#1f4aa8','#7a2a7e','#3b78d4'],['#1c3f97','#2554b5','#173378','#a81c34'],['#173378','#1f4aa8','#2f6fc0','#122a66'],['#122a66','#1c3f97','#2b7a78','#173378']];
+const rad=[0,36,64,96,134,180,236,330],sec=[10,14,18,22,22,24,24];
+const panes=[];
+sec.forEach((n,k)=>{const o=rnd()*.4,w=k%2?.03:-.02,pt=(r,a)=>(150+r*Math.cos(a)).toFixed(1)+' '+(162+r*Math.sin(a)).toFixed(1);
+ const as=Array.from({length:n},(_,i)=>o+(i+(rnd()-.5)*.35)*Math.PI*2/n);
+ as.forEach((a,i)=>{const b=i<n-1?as[i+1]:as[0]+Math.PI*2,c=pal[k];panes.push({r:k+rnd()*.95,d:`M${pt(rad[k],a)}L${pt(rad[k+1],a+w)}L${pt(rad[k+1],b+w)}L${pt(rad[k],b)}Z`,c:c[Math.floor(rnd()*c.length)]})})});
+panes.sort((a,b)=>a.r-b.r);
+const christ=`<g stroke="var(--lead)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M138 62H162V150H258V174H162V430H138V174H42V150H138Z" fill="#7b4a26"/>
+<path d="M138 232H162M138 330H162M96 150V174M204 150V174M138 408H162" fill="none"/>
+<path d="M130 72H170V90H130Z" fill="#f3ead2"/>
+<text x="150" y="86" text-anchor="middle" font-family="Grenze,Palatino,serif" font-size="15" font-weight="600" fill="#17161a" stroke="none">INRI</text><circle id="halo" cx="150" cy="152" r="32" fill="#f9d766"/>
+<path d="M145 120H155V140H145ZM118 147H134V157H118ZM166 147H182V157H166Z" fill="#b5182f" stroke-width="1.6"/>
+<path d="M126 183C108 176 86 166 66 157C58 152 50 152 49 158C48 165 56 168 64 167C86 178 104 192 125 205ZM174 183C192 176 214 166 234 157C242 152 250 152 251 158C252 165 244 168 236 167C214 178 196 192 175 205Z" fill="#ecc79b"/>
+<path d="M126 183Q150 190 174 183Q180 205 172 226Q168 246 170 262H130Q132 246 128 226Q120 205 126 183Z" fill="#f0cfa5"/>
+<path d="M150 194V250M133 214Q142 220 149 214M151 214Q158 220 167 214M137 232Q143 227 149 230M151 230Q157 227 163 232" fill="none" stroke-width="1.5"/>
+<path d="M134 300Q132 340 141 372L143 396Q150 405 157 396L160 372Q170 340 167 300Z" fill="#ecc79b"/>
+<path d="M151 304Q149 340 151 376" fill="none" stroke-width="1.8"/>
+<path d="M128 258Q150 268 172 258L177 306Q164 314 152 306Q138 316 124 304Z" fill="#f7f3ea"/>
+<path d="M138 264Q142 286 137 308M152 266V305M166 264Q160 284 165 308M128 258Q118 272 121 290L128 282" fill="none" stroke-width="1.5"/>
+<path d="M133 148Q133 126 151 126Q169 127 168 150Q170 168 163 180Q150 188 138 179Q131 166 133 148Z" fill="#5a331d"/>
+<path d="M140 148Q141 137 151 136Q161 137 161 149Q161 162 151 172Q141 162 140 148Z" fill="#f0cfa5" stroke-width="1.8"/>
+<path d="M141 157Q146 161 151 158Q156 161 161 157Q160 172 151 180Q142 172 141 157Z" fill="#5a331d" stroke-width="1"/>
+<path d="M143.500 149Q146 151 148.500 149M153.500 149Q156 151 158.500 149M151 149V155M148 163H154" fill="none" stroke-width="1.5"/>
+<path d="M134 139Q142 131 151 135Q160 131 168 139M138 134L133 130M147 133L145 126M156 133L159 126M164 135L169 131" fill="none" stroke="#2c5b34" stroke-width="2.6"/>
+</g><g fill="#b5182f"><circle cx="58" cy="160" r="3.200"/><circle cx="242" cy="160" r="3.200"/><circle cx="150" cy="391" r="3.200"/><path d="M165 222l5 2-4 9z"/></g>`;
+const frame=inner=>`<svg viewBox="0 0 300 440" aria-hidden="true"><defs><clipPath id="cl"><path d="${ARCH}"/></clipPath></defs><path d="M4 440V158Q8 54 150 -4Q292 54 296 158V440Z" fill="var(--stone)"/><path d="M12 440V159Q15 60 150 3Q285 60 288 159V440Z" fill="var(--stone2)"/><g clip-path="url(#cl)">${inner}</g><path d="${ARCH}" fill="none" stroke="var(--lead)" stroke-width="4"/></svg><div id="sill"></div>`;
+const windowSvg=frame(`<rect width="300" height="440" fill="#85868d"/><g stroke="var(--lead)" stroke-width="2.200">${panes.map(p=>`<path class="pane" d="${p.d}" fill="${p.c}"/><path d="${p.d}" fill="none"/>`).join('')}</g><path d="${ARCH}" fill="none" stroke="var(--lead)" stroke-width="33"/><path d="${ARCH}" fill="none" stroke="#1f4aa8" stroke-width="28"/><path d="${ARCH}" fill="none" stroke="#b5182f" stroke-width="28" stroke-dasharray="24 24"/><path d="${ARCH}" fill="none" stroke="var(--lead)" stroke-width="28" stroke-dasharray="2 22"/>${christ}`);
+let mode='';
+const light=f=>{if(mode!=='w'){stage.innerHTML=windowSvg;mode='w';stage.setAttribute('aria-label','Vitrail du Christ en croix');stage.offsetWidth}
+ const ps=[...stage.querySelectorAll('.pane')],lim=Math.round(f*ps.length),old=ps.filter(p=>p.classList.contains('on')).length;
+ ps.forEach((p,i)=>{p.style.transitionDelay=Math.max(0,i>=old?(i-old):(old-i))*(Math.abs(lim-old)>60?13:30)+'ms';p.classList.toggle('on',i<lim)})};
+/* ---------- chapelet dessiné ---------- */
+const beads=[{x:150,y:400,t:'c'},{x:150,y:374,t:'L'},{x:150,y:360},{x:150,y:349},{x:150,y:338},{x:150,y:323,t:'L'}];
+for(let i=0;i<54;i++){const a=Math.PI/2-(i+1)*Math.PI*2/55;beads.push({x:150+96*Math.cos(a),y:186+116*Math.sin(a),t:i%11===10?'L':''})}
+beads.push({x:150,y:302,t:'M'});
+const rosary=()=>{mode='r';stage.setAttribute('aria-label','Chapelet, grain par grain');
+ stage.innerHTML=frame(`<rect width="300" height="440" fill="#142b66"/><g stroke="#0e1d47" stroke-width="2.500" fill="none"><path d="M0 90L300 20M0 200L300 120M0 320L300 250M0 420L300 370M70 0L40 440M230 0L262 440"/></g><ellipse cx="150" cy="186" rx="96" ry="116" fill="none" stroke="#d7d2c6" stroke-width="1.500"/><path d="M150 302V392" stroke="#d7d2c6" stroke-width="1.500"/>${beads.map((b,i)=>b.t==='c'?`<path class="bead" data-i="${i}" d="M146 386H154V396H165V404H154V428H146V404H135V396H146Z" stroke="#0e1d47"/>`:`<circle class="bead" data-i="${i}" cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.t==='M'?8:b.t==='L'?6.5:4.6}" stroke="#0e1d47"/>`).join('')}<text id="cnt" x="150" y="205" text-anchor="middle" fill="#fff" font-family="Grenze,Palatino,serif" font-size="58"></text>`)};
+/* ---------- textes ---------- */
+const P={
+signe:['Signe de croix',`Au nom du Père, et du Fils, et du Saint-Esprit. Amen.`],
+pater:['Notre Père',`Notre Père, qui es aux cieux,
+que Ton nom soit sanctifié,
+que Ton règne vienne,
+que Ta volonté soit faite sur la terre comme au ciel.
+Donne-nous aujourd’hui notre pain de ce jour.
+Pardonne-nous nos offenses,
+comme nous pardonnons aussi à ceux qui nous ont offensés.
+Et ne nous laisse pas entrer en tentation,
+mais délivre-nous du Mal. Amen.`],
+ave:['Je vous salue Marie',`Je vous salue Marie, pleine de grâce ;
+le Seigneur est avec vous.
+Vous êtes bénie entre toutes les femmes
+et Jésus, le fruit de vos entrailles, est béni.
+Sainte Marie, Mère de Dieu,
+priez pour nous pauvres pécheurs,
+maintenant et à l’heure de notre mort. Amen.`],
+gloria:['Gloire au Père',`Gloire au Père, et au Fils, et au Saint-Esprit,
+comme il était au commencement, maintenant et toujours,
+pour les siècles des siècles. Amen.`],
+credo:['Je crois en Dieu',`Je crois en Dieu, le Père tout-puissant, créateur du ciel et de la terre.
+Et en Jésus Christ, Son Fils unique, notre Seigneur,
+qui a été conçu du Saint-Esprit, est né de la Vierge Marie,
+a souffert sous Ponce Pilate, a été crucifié, est mort et a été enseveli,
+est descendu aux enfers, le troisième jour est ressuscité des morts,
+est monté aux cieux, est assis à la droite de Dieu le Père tout-puissant,
+d’où Il viendra juger les vivants et les morts.
+Je crois en l’Esprit Saint, à la sainte Église catholique,
+à la communion des saints, à la rémission des péchés,
+à la résurrection de la chair, à la vie éternelle. Amen.`],
+contrition:['Acte de contrition',`Mon Dieu, j’ai un très grand regret de Vous avoir offensé, parce que Vous êtes infiniment bon, infiniment aimable, et que le péché Vous déplaît. Je prends la ferme résolution, avec le secours de Votre sainte grâce, de ne plus Vous offenser et de faire pénitence. Amen.`],
+esprit:['Viens, Esprit Saint',`Viens, Esprit Saint, remplis le cœur de Tes fidèles et allume en eux le feu de Ton amour.
+Envoie Ton Esprit, et tout sera créé,
+et Tu renouvelleras la face de la terre.`],
+salve:['Salve Regina',`Salut, ô Reine, Mère de miséricorde,
+notre vie, notre douceur et notre espérance, salut !
+Enfants d’Ève, exilés, nous crions vers vous ;
+vers vous nous soupirons, gémissant et pleurant dans cette vallée de larmes.
+Ô vous, notre avocate, tournez vers nous vos regards miséricordieux,
+et, après cet exil, montrez-nous Jésus, le fruit béni de vos entrailles.
+Ô clémente, ô miséricordieuse, ô douce Vierge Marie !`],
+michel:['Prière à saint Michel',`Saint Michel archange, défendez-nous dans le combat ;
+soyez notre secours contre la malice et les embûches du démon.
+Que Dieu lui fasse sentir Son empire, nous vous en supplions.
+Et vous, prince de la milice céleste, par la force divine,
+repoussez en enfer Satan et les autres esprits mauvais
+qui rôdent dans le monde pour la perte des âmes. Amen.`],
+benoit:['Prière de saint Benoît',`Crux sacra sit mihi lux,
+non draco sit mihi dux.
+Vade retro, Satana,
+numquam suade mihi vana.
+Sunt mala quae libas,
+ipse venena bibas.
+
+En français :
+Que la sainte Croix soit ma lumière,
+que le dragon ne soit pas mon guide.
+Arrière, Satan !
+Ne me conseille jamais tes vanités.
+Ce que tu m’offres est mauvais,
+bois toi-même tes poisons.`,'Inscrite sur la médaille de saint Benoît.'],
+berger:['Le Seigneur est mon berger',`Le Seigneur est mon berger : je ne manquerai de rien.
+Il me fait reposer dans de verts pâturages,
+Il me dirige près des eaux paisibles.
+Il restaure mon âme,
+Il me conduit dans les sentiers de la justice, à cause de Son nom.
+Quand je marche dans la vallée de l’ombre de la mort,
+je ne crains aucun mal, car Tu es avec moi :
+Ta houlette et Ton bâton me rassurent.
+Tu dresses devant moi une table, en face de mes adversaires ;
+Tu oins d’huile ma tête, et ma coupe déborde.
+Oui, le bonheur et la grâce m’accompagneront tous les jours de ma vie,
+et j’habiterai dans la maison du Seigneur jusqu’à la fin de mes jours.`,'Psaume 22 (23), traduction Louis Segond, 1910.'],
+miserere:['Crée en moi un cœur pur',`Ô Dieu, aie pitié de moi dans Ta bonté ;
+selon Ta grande miséricorde, efface mes transgressions.
+Lave-moi complètement de mon iniquité,
+et purifie-moi de mon péché.
+Ô Dieu, crée en moi un cœur pur,
+renouvelle en moi un esprit bien disposé.
+Ne me rejette pas loin de Ta face,
+ne me retire pas Ton esprit saint.
+Rends-moi la joie de Ton salut,
+et qu’un esprit de bonne volonté me soutienne.`,'Psaume 50 (51), versets 3-4 et 12-14, traduction Louis Segond, 1910.']};
+const M={j:['joyeux',['L’Annonciation','La Visitation','La Nativité','La Présentation de Jésus au Temple','Le Recouvrement de Jésus au Temple']],
+l:['lumineux',['Le Baptême de Jésus au Jourdain','Les Noces de Cana','L’Annonce du Royaume de Dieu','La Transfiguration','L’Institution de l’Eucharistie']],
+d:['douloureux',['L’Agonie de Jésus à Gethsémani','La Flagellation','Le Couronnement d’épines','Le Portement de la croix','La Crucifixion et la mort de Jésus']],
+g:['glorieux',['La Résurrection','L’Ascension','La Pentecôte','L’Assomption de Marie','Le Couronnement de Marie au ciel']]};
+const ST=[['Jésus est condamné à mort','Il se tait devant l’injustice. Seigneur, garde-moi de condamner trop vite.'],
+['Jésus est chargé de Sa croix','Il la prend sans la fuir. Quelle est la croix que je refuse de porter ?'],
+['Jésus tombe pour la première fois','Il connaît la faiblesse du corps. Il connaît aussi la mienne.'],
+['Jésus rencontre Sa Mère','Un regard suffit. Marie, reste près de ceux qui souffrent.'],
+['Simon de Cyrène aide Jésus à porter Sa croix','Il n’avait rien demandé. Qui attend mon aide aujourd’hui ?'],
+['Véronique essuie le visage de Jésus','Un geste simple, au milieu de la foule. Donne-moi ce courage.'],
+['Jésus tombe pour la deuxième fois','Retomber n’est pas renoncer. Seigneur, relève-moi.'],
+['Jésus console les femmes de Jérusalem','Dans Sa douleur, Il pense encore aux autres.'],
+['Jésus tombe pour la troisième fois','À bout de forces, Il se relève par amour.'],
+['Jésus est dépouillé de Ses vêtements','Il ne Lui reste rien. De quoi dois-je me détacher ?'],
+['Jésus est cloué sur la croix','Ses bras restent ouverts. Père, apprends-moi à pardonner.'],
+['Jésus meurt sur la croix','Fais silence. Reste un moment devant Lui.'],
+['Jésus est descendu de la croix','Marie reçoit le corps de son Fils. Je lui confie ceux qui sont en deuil.'],
+['Jésus est mis au tombeau','Tout semble fini. Pourtant, Dieu n’a pas dit Son dernier mot.']];
+const EX=[{t:'Confie-toi à Dieu'},{t:'Remercie Dieu pour les bienfaits que tu as reçus aujourd’hui',f:'Mercis'},{t:'Demande à l’Esprit Saint de t’apporter la clairvoyance pour un examen juste et miséricordieux'},{t:'Quels ont été les moments clés de cette journée où tu t’es approché de Dieu, ou bien t’en es éloigné ?',f:'Moments clés'},{t:'Demande pardon à Dieu pour tes manquements',s:'Le pécheur repenti est plus proche de Dieu que le juste qui s’ignore.'},{t:'Engage-toi pour demain',f:'Engagement'},{t:'As-tu un message pour Dieu ?',f:'Message à Dieu'}];
+/* ---------- carnet ---------- */
+let book=[];try{book=JSON.parse(localStorage.getItem('priere-carnet')||'[]')}catch(e){}
+let kept=true;const save=()=>{try{localStorage.setItem('priere-carnet',JSON.stringify(book))}catch(e){kept=false}};
+const day=t=>new Date(t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+/* ---------- affichage ---------- */
+const show=(html,on={})=>{panel.innerHTML=`<div class="fade" style="display:contents">${html}</div>`;[...panel.firstChild.children].forEach(c=>c.classList.add('fade'));
+ for(const k in on)panel.querySelectorAll('[data-a="'+k+'"]').forEach(b=>b.onclick=()=>on[k](b.dataset.v));
+ panel.querySelectorAll('[data-a=home]').forEach(b=>b.onclick=home);
+ scrollTo(0,0);panel.focus({preventScroll:true})};
+const back='<button class="back" data-a="home">Retour au menu</button>';
+const bar=(i,n)=>`<div class="steps" role="img" aria-label="Étape ${i+1} sur ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`;
+const nav=(i,txt='Suivant')=>`<div class="row">${i?'<button class="btn alt" data-a="prev">Précédent</button>':''}<button class="btn" data-a="next">${txt}</button></div>`;
+const G=(c1,c2,art)=>`<svg viewBox="0 0 100 124" aria-hidden="true"><path d="M2 124V50Q4 18 50 0Q96 18 98 50V124Z" fill="var(--stone2)"/><path id="" d="M8 120V51Q10 24 50 8Q90 24 92 51V120Z" fill="${c1}" stroke="var(--lead)" stroke-width="3"/><path d="M50 8Q90 24 92 51V120H62Z" fill="${c2}"/><path d="M50 8L62 120M8 62L92 44M8 100L92 92" stroke="var(--lead)" stroke-width="2" fill="none"/><g stroke="var(--lead)" stroke-width="2.400" stroke-linejoin="round">${art}</g></svg>`;
+/* ---------- petits vitraux du chemin de croix ---------- */
+const SK='#f0cfa5',BR='#5a331d',WD='#a8672f',RD='#c9253c',WH='#f7f3ea',BL='#3f7be0',GD='#f6cf5c';
+const at=(x,y,s,a,h)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${h}</g>`;
+const face=`<ellipse cx="0" cy="0" rx="5" ry="6.500" fill="${SK}" stroke-width="1.300"/><path d="M-2.800 -.5H-1M1 -.5H2.800" stroke-width="1" fill="none"/>`;
+const jes=(x,y,s=1,a=0)=>at(x,y,s,a,`<circle r="13" fill="${GD}" stroke-width="1.800"/><path d="M-2.500 -12.500H2.500V-7H-2.500ZM-12.500 -2.500H-7V2.500H-12.500ZM7 -2.500H12.500V2.500H7Z" fill="${RD}" stroke-width=".9"/><path d="M-8 0Q-8 -9 0 -9Q8 -9 8 0L8 9Q0 13 -8 9Z" fill="${BR}" stroke-width="1.400"/>${face}<path d="M-5 2Q0 4.500 5 2Q5 9 0 11Q-5 9 -5 2Z" fill="${BR}" stroke-width="1"/>`);
+const fem=(x,y,s,a,c,n)=>at(x,y,s,a,`${n?`<circle r="13" fill="${WH}" stroke-width="1.600"/>`:''}<path d="M-9 13Q-11 -10 0 -11Q11 -10 9 13Z" fill="${c}" stroke-width="1.600"/>${face}`);
+const man=(x,y,s,a)=>at(x,y,s,a,`<path d="M-7 1Q-8 -10 0 -10Q8 -10 7 1L5 9Q0 12 -5 9Z" fill="#3a2a22" stroke-width="1.500"/>${face}`);
+const cx=(x,y,a,u=20,d=66,w=24)=>at(x,y,1,a,`<path d="M-4 ${-u}H4V-4H${w}V4H4V${d}H-4V4H${-w}V-4H-4Z" fill="${WD}" stroke-width="2"/>`);
+const pa=(d,c,w=2)=>`<path d="${d}" fill="${c}" stroke-width="${w}"/>`;
+const gr=(c='#6d5a3a',y=106)=>pa(`M8 ${y}Q50 ${y-6} 92 ${y}V120H8Z`,c);
+const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.600" fill="${SK}" stroke-width="1.300"/>`;
+const SA=[
+ ['#5b2c7c','#75409a',pa('M30 34H52L58 42L52 46Q56 58 46 64H36Q26 56 32 46Z',GD)+pa('M31 40Q18 42 22 54Q25 60 31 58','none')+pa('M55 45Q66 52 64 82H58Q60 58 52 48Z','#8fd0f2',1.5)+pa('M24 80H84Q82 102 64 104V110H44V104Q26 102 24 80Z',GD)+pa('M30 84H78','none',1.6)],
+ ['#1f4aa8','#2c63c9',gr()+pa('M34 60Q46 54 58 60L66 110H28Z',RD)+pa('M44 62L40 110M52 70L56 110','none',1.3)+cx(68,52,34,18,68,22)+pa('M50 60Q62 60 64 66L60 72Q50 72 46 68Z',RD)+hand(64,67)+jes(43,45,1.05,6)],
+ ['#a8541f','#cf7a2c',gr()+pa('M58 72Q40 70 28 86L14 108H54L50 98L64 88Z',RD)+pa('M60 78L72 104L66 107L52 88Z',RD)+hand(70,107)+cx(46,66,62,20,38,24)+jes(68,66,1.05,22)],
+ ['#1f6e70','#2f8a88',cx(51,40,0,12,70,26)+pa('M12 120Q12 84 34 80Q52 82 54 120Z',RD)+pa('M46 120Q48 86 68 80Q88 86 88 120Z',BL)+pa('M40 102Q52 92 60 100L58 108Q48 106 42 112Z',SK,1.5)+jes(36,64,1.35,8)+fem(66,66,1.35,-8,BL,1)],
+ ['#173378','#2554b5',gr()+pa('M18 72Q28 66 38 72L42 110H14Z','#4f8f4a')+pa('M52 74Q62 68 72 74L80 110H46Z',RD)+cx(68,62,78,18,52,22)+pa('M30 74L38 66L43 70L36 82Z','#4f8f4a',1.6)+hand(41,68)+pa('M62 76L69 66L75 70L69 82Z',RD,1.6)+hand(73,68)+man(27,58,1.05,6)+jes(58,54,1.05,8)],
+ ['#1f4aa8','#2c63c9',pa('M20 46Q50 58 80 46L84 104Q74 110 66 104Q58 112 50 105Q42 112 34 104Q26 110 16 104Z',WH)+pa('M26 54Q28 80 24 100M74 54Q72 80 76 100','none',1.3)+jes(50,78,1.75)+hand(20,46)+hand(80,46)],
+ ['#5b2c7c','#75409a',gr()+pa('M66 84Q40 76 24 88L14 110H52L48 102L68 98Z',RD)+pa('M62 88L66 108H58L52 94Z',RD,1.6)+hand(63,109)+cx(48,74,84,18,36,26)+jes(74,82,1.05,38)],
+ ['#1f6e70','#2f8a88',gr()+pa('M16 62Q28 54 42 62L46 112H12Z',RD)+pa('M36 64L56 56L58 62L42 78Z',RD,1.6)+hand(59,57)+jes(28,46,1.05,8)+pa('M50 112Q50 88 62 84Q72 88 72 112Z','#e08a2e')+pa('M66 114Q66 96 78 92Q90 96 90 114Z','#8a4bb0')+fem(61,78,.95,-12,'#e08a2e')+fem(78,88,.9,-12,'#8a4bb0')],
+ ['#173378','#1f4aa8',gr('#6d5a3a',108)+pa('M66 98Q40 88 12 100V112H70Z',RD)+pa('M30 96L28 110M46 95L46 110','none',1.3)+cx(44,84,97,18,32,30)+pa('M62 104L86 108V113L60 112Z',RD,1.6)+hand(86,110)+jes(74,97,1.05,72)],
+ ['#1f6e70','#2f8a88',pa('M36 34Q50 44 64 34L86 50L78 66L68 60L72 98H28L32 60L22 66L14 50Z',RD)+pa('M42 48L40 98M58 48L60 98M50 46V98','none',1.3)+at(36,107,1,-10,pa('M-6 -6H6V6H-6Z',WH,1.6)+'<circle cx="-2.500" cy="-2.500" r="1.100" fill="#17161a" stroke="none"/><circle cx="2.500" cy="2.500" r="1.100" fill="#17161a" stroke="none"/>')+at(58,108,1,14,pa('M-6 -6H6V6H-6Z',WH,1.6)+'<circle r="1.300" fill="#17161a" stroke="none"/>')],
+ ['#8f1230','#b5182f',at(37,62,1,-16,pa('M-4 -14H4V46H-4Z',WD)+pa('M-17 -30H15L20 -22L15 -14H-17Z','#c9ced6'))+[[58,10],[70,2],[82,-6]].map(p=>at(p[0],82,1,p[1],pa('M-5 -18H5V-13H2.500L0 22L-2.500 -13H-5Z','#e6e6ea',1.6))).join('')],
+ ['#2a2440','#3b3358','<circle cx="76" cy="46" r="9" fill="#8f1230"/>'+gr('#3f3a35',110)+`<g transform="translate(12.500 8) scale(.25)">${christ.replace(' id="halo"','').replace('stroke-width="2.6"','stroke-width="5"')}</g>`],
+ ['#173378','#1f4aa8',pa('M46 20H54V34H78V42H54V90H46V42H22V34H46Z',WD)+gr()+pa('M30 112Q22 84 40 70H60Q80 84 72 112Z',BL)+pa('M24 88Q34 80 44 86L72 88L88 104L82 109L66 98L40 100Q26 100 24 88Z',SK)+pa('M46 86L64 87L68 99L46 100Z',WH,1.6)+pa('M34 96L30 110L36 110L41 99Z',SK,1.5)+hand(62,82)+fem(50,60,1.15,-10,BL,1)+jes(24,84,.95,-50)],
+ ['#a8541f','#cf7a2c',pa('M8 120V74Q22 44 50 42Q80 44 92 76V120Z','#8b8890')+pa('M8 92L26 72M70 48L78 64L92 70M30 52L40 46','none',1.4)+pa('M30 112V82Q32 64 48 64Q64 66 64 82V112Z','#1b1a22')+'<circle cx="62" cy="90" r="22" fill="#cfcac0"/>'+pa('M62 76V104M52 85H72','none',2.4)+gr('#3f6b45',110)]];
+/* ---------- mystères du chapelet ---------- */
+const rb=(x,y,w,h,c)=>pa(`M${x-w*.3} ${y}Q${x} ${y-5} ${x+w*.3} ${y}L${x+w/2} ${y+h}H${x-w/2}Z`,c);
+const halo=r=>`<circle r="${r}" fill="${GD}" stroke-width="1.600"/>`;
+const mar=(x,y,s=1,a=0,c=BL)=>at(x,y,s,a,rb(0,8,28,44,c)+fem(0,0,1.05,0,c,1)+hand(0,24));
+const jf=(x,y,s=1,c=RD)=>at(x,y,s,0,rb(0,8,28,44,c)+jes(0,0,1));
+const old=(x,y,s=1,a=0,c='#c9ced6')=>at(x,y,s,a,rb(0,8,28,44,c)+pa('M-7 1Q-8 -10 0 -10Q8 -10 7 1L5 9Q0 12 -5 9Z',WH,1.5)+face+pa('M-5 2Q0 4.500 5 2Q5 10 0 14Q-5 10 -5 2Z',WH,1));
+const ap=(x,y,s=1,c='#8a5a2c',h=1)=>at(x,y,s,0,rb(0,8,28,44,c)+(h?halo(12):'')+man(0,0,1.05,0));
+const lst=(x,y,c,f)=>at(x,y,.75,0,rb(0,8,28,22,c)+(f?fem(0,0,1.05,0,c,1):man(0,0,1.05,0)));
+const ange=(x,y,s=1)=>at(x,y,s,0,pa('M-4 4Q-26 -6 -22 34Q-14 24 -6 20Z',GD,1.5)+pa('M4 4Q26 -6 22 34Q14 24 6 20Z',GD,1.5)+rb(0,8,28,44,WH)+fem(0,0,1.05,0,'#e0a640',1));
+const dove=(x,y,s=1)=>at(x,y,s,0,pa('M-20 -4Q-12 -14 -3 -4Z',WH,1.3)+pa('M20 -4Q12 -14 3 -4Z',WH,1.3)+`<ellipse rx="4.500" ry="9" fill="${WH}" stroke-width="1.300"/>`+pa('M-3 7L0 14L3 7Z',WH,1));
+const ray=(x,y,r1,r2,n=12)=>`<path d="${Array.from({length:n},(_,i)=>{const a=i*Math.PI*2/n,c=Math.cos(a),s=Math.sin(a);return `M${(x+r1*c).toFixed(1)} ${(y+r1*s).toFixed(1)}L${(x+r2*c).toFixed(1)} ${(y+r2*s).toFixed(1)}`}).join('')}" stroke="${GD}" stroke-width="2.200" fill="none"/>`;
+const star=(x,y,r)=>pa('M'+Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;return (x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}).join('L')+'Z',GD,1.2);
+const flame=(x,y)=>pa(`M${x} ${y-9}Q${x+6} ${y-2} ${x+3} ${y+2}Q${x} ${y+4} ${x-3} ${y+2}Q${x-6} ${y-2} ${x} ${y-9}Z`,'#f2913c',1.2);
+const cloud=(x,y,w)=>at(x,y,w/60,0,pa('M-28 8Q-34 -2 -22 -4Q-20 -14 -8 -10Q0 -18 10 -10Q22 -14 24 -4Q34 -2 28 8Z',WH,2));
+const baby=(x,y,s=1)=>at(x,y,s,0,pa('M4 -5Q22 -7 24 0Q22 7 4 5Z',WH,1.4)+halo(7)+at(0,0,.75,0,face));
+const temple=pa('M14 44H86V50H14Z',WH)+pa('M18 50H26V108H18ZM74 50H82V108H74Z',WH);
+const jar=x=>pa(`M${x-7} 68H${x+7}L${x+5} 74Q${x+14} 86 ${x+10} 104H${x-10}Q${x-14} 86 ${x-5} 74Z`,'#c98a4a')+`<ellipse cx="${x}" cy="68" rx="7" ry="2.500" fill="#9c1730" stroke-width="1.400"/>`;
+const MX=[
+['L’ange Gabriel annonce à Marie qu’elle sera la mère du Sauveur. Elle répond : « Voici la servante du Seigneur ; que tout m’advienne selon ta parole. »','Luc 1, 26-38','l’humilité',['#1f4aa8','#2c63c9',gr()+ange(30,58)+`<path d="M52 32L64 46" stroke="${GD}" stroke-width="2.500"/>`+mar(70,60)+dove(46,26,.5)]],
+['Marie part en hâte chez sa cousine Élisabeth. À sa salutation, l’enfant que porte Élisabeth, Jean, tressaille de joie.','Luc 1, 39-56','la charité envers le prochain',['#a8541f','#cf7a2c',gr('#3f6b45')+mar(38,56,1,8)+at(64,56,1,-8,rb(0,8,28,44,'#e08a2e')+fem(0,0,1.05,0,'#e08a2e',1))+hand(51,74)]],
+['Jésus naît à Bethléem, dans la pauvreté d’une étable. Des bergers sont les premiers à venir L’adorer.','Luc 2, 1-20','l’esprit de pauvreté',['#173378','#1f4aa8',ray(50,24,10,16,8)+star(50,24,8)+pa('M12 54L50 36L88 54V60L50 42L12 60Z',WD)+gr()+mar(24,72,.8)+ap(78,72,.8)+pa('M34 92H66L60 108H40Z',WD)+pa('M32 92Q50 82 68 92Z',GD,1.5)+baby(40,86,.9)]],
+['Marie et Joseph présentent Jésus au Temple. Le vieillard Syméon Le prend dans ses bras et reconnaît en Lui la lumière des nations.','Luc 2, 22-38','l’obéissance',['#1f6e70','#2f8a88',temple+gr()+mar(32,62,.85)+old(64,56,1,-4)+baby(44,78,.9)+hand(52,84)+hand(68,82)]],
+['À douze ans, Jésus reste au Temple de Jérusalem. Après trois jours de recherche, Ses parents Le retrouvent parmi les docteurs de la Loi.','Luc 2, 41-52','la recherche de Dieu en toute chose',['#5b2c7c','#75409a',temple+gr()+pa('M36 96H64V104H36Z',WH)+old(26,70,.8,0,'#3f7be0')+old(74,70,.8,0,'#e08a2e')+jf(50,52,.8)+pa('M42 70H58V78H42Z',WH,1.4)]],
+['Jean baptise Jésus dans le Jourdain. L’Esprit descend sur Lui comme une colombe, et la voix du Père dit : « Celui-ci est mon Fils bien-aimé. »','Matthieu 3, 13-17','la fidélité à son baptême',['#1f4aa8','#2c63c9',ray(50,26,10,15,8)+dove(50,26,.5)+jf(46,52,.95,WH)+ap(80,62,.85)+hand(66,50)+pa('M8 90Q30 84 50 90Q70 96 92 90V120H8Z','#7fc4ea')+pa('M14 100Q24 96 34 100M60 106Q70 102 80 106','none',1.5)]],
+['Aux noces, le vin vient à manquer. Marie dit aux serviteurs : « Tout ce qu’Il vous dira, faites-le. » Jésus change l’eau en vin : c’est Son premier signe.','Jean 2, 1-11','la confiance en Marie',['#8f1230','#b5182f',ray(50,38,15,21,10)+pa('M40 26H60Q60 42 52 44V52H58V56H42V52H48V44Q40 42 40 26Z',GD)+pa('M42 30H58Q57 38 50 40Q43 38 42 30Z',RD,1.2)+gr()+jar(28)+jar(50)+jar(72)]],
+['Jésus parcourt la Galilée : « Le Royaume de Dieu est tout proche. Convertissez-vous et croyez à l’Évangile. » Il guérit, pardonne et accueille les pécheurs.','Marc 1, 14-15','la conversion',['#1f6e70','#2f8a88',ray(50,44,18,26,12)+pa('M8 98Q50 64 92 98V120H8Z','#4f8f4a')+pa('M44 56L22 46L20 52L42 64Z',RD,1.5)+pa('M56 56L78 46L80 52L58 64Z',RD,1.5)+jf(50,44,.9)+hand(20,49)+hand(80,49)+lst(26,96,'#e08a2e',1)+lst(74,96,'#3f7be0')]],
+['Sur la montagne, devant Pierre, Jacques et Jean, le visage de Jésus devient brillant comme le soleil et Ses vêtements blancs comme la lumière.','Matthieu 17, 1-8','le désir de sainteté',['#173378','#1f4aa8',ray(50,56,32,37,16)+`<circle cx="50" cy="56" r="30" fill="#fbe08d" stroke-width="1.600"/>`+pa('M8 120L36 92L46 98L58 88L92 120Z','#6d5a3a')+jf(50,40,.95,WH)]],
+['Au dernier repas, Jésus prend le pain et la coupe : « Ceci est mon corps, donné pour vous. » Il se donne à nous dans l’Eucharistie.','Luc 22, 14-20','l’amour de l’Eucharistie',['#8f1230','#b5182f',ray(50,36,17,22,12)+`<circle cx="50" cy="36" r="14" fill="${WH}" stroke-width="1.800"/>`+pa('M50 28V44M42 36H58','none',1.6)+pa('M34 54H66Q66 76 54 80V94H62L66 102H34L38 94H46V80Q34 76 34 54Z',GD)+pa('M8 104H92V120H8Z',WH)]],
+['Au jardin des Oliviers, Jésus prie dans l’angoisse : « Père, que Ta volonté soit faite, et non la mienne. » Ses disciples se sont endormis.','Luc 22, 39-46','la soumission à la volonté de Dieu',['#2a2440','#3b3358',ray(62,40,9,14,8)+pa('M56 34H68Q68 42 63 44V50H66V52H58V50H61V44Q56 42 56 34Z',GD,1.4)+gr('#3f3a35')+pa('M50 86Q56 70 76 70Q90 76 92 106H50Z','#8b8890')+pa('M30 72Q42 66 52 72L56 96L60 106H22Q20 96 28 92Z',RD)+hand(54,76)+jes(40,62,1.05,-12)]],
+['Pilate fait flageller Jésus, attaché à une colonne. Il endure les coups en silence, par amour pour nous.','Jean 19, 1','la pureté',['#5b2c7c','#75409a',gr()+pa('M43 28H57V100H43Z',WH)+pa('M40 22H60V28H40Z',WH)+pa('M38 100H62V106H38Z',WH)+'<path d="M41 58Q50 64 59 58M41 66Q50 72 59 66" stroke="#c98a4a" stroke-width="3" fill="none"/>'+at(76,64,1,-25,pa('M-3 -22H3V0H-3Z',WD,1.6)+'<path d="M0 0Q-4 14 -2 26M0 0Q2 14 6 24M0 0Q-8 12 -10 22" stroke-width="1.600" fill="none"/>')+pa('M16 106Q24 96 36 100L38 106Z',RD,1.5)]],
+['Les soldats tressent une couronne d’épines, la posent sur Sa tête, Lui mettent un roseau en main et se moquent de Lui comme d’un roi.','Matthieu 27, 27-31','le courage face aux moqueries',['#8f1230','#b5182f',pa('M14 120Q20 92 50 90Q80 92 86 120Z','#7a2a7e')+'<path d="M24 34L78 104" stroke="var(--lead)" stroke-width="6"/><path d="M24 34L78 104" stroke="#c9a24a" stroke-width="3.500"/>'+pa('M24 34Q16 22 22 16Q30 24 24 34Z','#4f8f4a',1.4)+'<ellipse cx="50" cy="62" rx="30" ry="13" fill="none" stroke="var(--lead)" stroke-width="10"/><ellipse cx="50" cy="62" rx="30" ry="13" fill="none" stroke="#6b4a2a" stroke-width="6.500"/>'+`<path d="${Array.from({length:18},(_,i)=>{const a=i*Math.PI/9,c=Math.cos(a),s=Math.sin(a);return `M${(50+37*c).toFixed(1)} ${(62+19*s).toFixed(1)}L${(50+30*c).toFixed(1)} ${(62+13*s).toFixed(1)}`}).join('')}" stroke-width="2" fill="none"/>`]],
+['Jésus porte sa croix jusqu’au Calvaire. Simon de Cyrène est réquisitionné pour L’aider, et des femmes Le suivent en pleurant.','Luc 23, 26-32','la patience dans les épreuves',SA[1]],
+['Sur la croix, Jésus pardonne à ceux qui Le crucifient et confie Sa Mère au disciple qu’Il aime. Puis Il remet Son esprit entre les mains du Père.','Luc 23, 33-46 ; Jean 19, 25-30','le pardon et le don de soi',SA[11]],
+['Au matin de Pâques, les femmes trouvent le tombeau vide. Le Christ est vivant : la mort n’a pas le dernier mot.','Matthieu 28, 1-10','la foi',['#a8541f','#cf7a2c',ray(48,48,28,34,14)+`<circle cx="48" cy="48" r="26" fill="#fbe08d" stroke-width="1.600"/>`+gr('#3f6b45')+pa('M70 106V80Q72 66 84 66Q92 70 92 84V106Z','#8b8890')+pa('M76 106V86Q78 78 84 78Q88 80 88 88V106Z','#1b1a22')+jf(46,40,.95,WH)+pa('M62 34H65V102H62Z',WD,1.5)+pa('M65 36H80L76 43L80 50H65Z',WH,1.5)+`<path d="M71 38V48M67 43H75" stroke="${RD}" stroke-width="2.200"/>`+hand(62,62)]],
+['Quarante jours après Pâques, Jésus est élevé au ciel sous les yeux de Ses disciples. Il promet d’être avec nous jusqu’à la fin du monde.','Actes 1, 6-11','l’espérance',['#1f4aa8','#2c63c9',ray(50,30,14,20,10)+jf(50,30,.72,WH)+cloud(50,68,56)+lst(24,94,'#8a5a2c')+lst(50,96,BL,1)+lst(76,94,'#1f6e70')]],
+['Le jour de la Pentecôte, l’Esprit Saint descend sur les apôtres réunis avec Marie, comme des langues de feu. Ils annoncent l’Évangile avec courage.','Actes 2, 1-11','les dons de l’Esprit Saint',['#8f1230','#b5182f',ray(50,26,10,16,8)+dove(50,26,.55)+gr()+ap(24,74,.85)+ap(76,74,.85,'#1f6e70')+mar(50,66,.9)+flame(24,58)+flame(76,58)+flame(50,48)]],
+['Au terme de sa vie sur la terre, Marie est élevée au ciel avec son âme et son corps. L’Église l’a proclamé solennellement en 1950.','Pie XII, Munificentissimus Deus','la grâce d’une bonne mort',['#1f4aa8','#2c63c9',`<ellipse cx="50" cy="62" rx="24" ry="42" fill="#fbe08d" stroke-width="1.600"/>`+star(24,44,4)+star(76,44,4)+star(20,74,3.500)+star(80,74,3.500)+mar(50,42,.95)+cloud(50,102,64)]],
+['Marie est couronnée Reine du ciel et de la terre. Elle intercède pour nous auprès de son Fils.','Apocalypse 12, 1','la confiance en Marie',['#5b2c7c','#75409a',Array.from({length:12},(_,i)=>{const a=Math.PI*(-1.1+i*1.2/11);return star(50+26*Math.cos(a),50+26*Math.sin(a),3.500)}).join('')+mar(50,52,1.15)+pa('M41 41L43 31L47 37L50 29L53 37L57 31L59 41Z',GD,1.4)+cloud(50,108,70)]]];
+const MT={};Object.values(M).flatMap(x=>x[1]).forEach((n,i)=>MT[n]=MX[i]);
+const mys=e=>{const x=MT[e.m];return `<div class="station">${G(...x[3])}<div><p class="lead">${e.t}</p><h1>${e.m}</h1></div></div><p>${x[0]}</p><p><b>Fruit du mystère :</b> ${x[2]}</p><p class="small">${x[1]}</p>`};
+/* ---------- Bible ---------- */
+const AB='gn ex lv nb dt jos jg rt 1s 2s 1r 2r 1ch 2ch esd ne tb jdt est 1m 2m jb ps pr qo ct sg si is jr lm ba ez dn os jl am ab jon mi na ha so ag za ml mt mc lc jn ac rm 1co 2co ga ep ph col 1th 2th 1tm 2tm tt phm he jc 1p 2p 1jn 2jn 3jn jude ap'.split(' ');
+let BB=null,BN=null;
+const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae');
+const AC={a:'aàâä',e:'eéèêë',i:'iîï',o:'oôöœ',u:'uùûü',c:'cç',y:'yÿ'};
+const wre=w=>'(?<![A-Za-zÀ-ÿœŒ])'+w.split('oe').map(p=>[...p].map(ch=>AC[ch]?'['+AC[ch]+AC[ch].toUpperCase()+']':ch).join('')).join('(?:oe|OE|Oe|œ|Œ)');
+const hl=(t,ws)=>{if(!ws.length)return esc(t);const re=new RegExp(ws.map(wre).join('|'),'gi');return esc(t.replace(re,m=>'\u0001'+m+'\u0002')).replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')};
+const bk=i=>BB[i][0],key=s=>nrm(s).replace(/\s/g,'');
+async function loadBible(){const r=await fetch('bible.json');if(!r.ok)throw new Error(r.status);let txt;
+ if(r.body&&r.body.getReader){const rd=r.body.getReader(),ch=[];let n=0;for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);n+=x.value.length;const el=$('#prog');if(el)el.textContent='Chargement de la Bible : '+(n/1e6).toFixed(1).replace('.',',')+' Mo reçus'}txt=await new Blob(ch).text()}else txt=await r.text();
+ BB=JSON.parse(txt);BN=BB.map(b=>b[1].map(c=>c.map(nrm)))}
+const ref=q=>{const m=nrm(q).replace(/\s+/g,' ').trim().match(/^([1-3]?\s?[a-z][a-z ]*?)\s*(\d+)(?:\s*[,:.]\s*(\d+))?$/);if(!m)return null;
+ const k=m[1].replace(/\s/g,'');let i=BB.findIndex((b,j)=>AB[j]===k||key(b[0])===k);
+ if(i<0&&k.length>=3)i=BB.findIndex(b=>key(b[0]).startsWith(k));if(i<0)return null;
+ const c=+m[2]-1,n=BB[i][1].length;if(c<0||c>=n)return [i,-1,-1];const v=m[3]?+m[3]-1:-1;return [i,c,v>=0&&v<BB[i][1][c].length?v:-1]};
+async function bible(){light(1);
+ if(!BB){show(`${back}<h1>La Bible</h1><p class="lead" id="prog">Chargement de la Bible…</p>`);
+  try{await loadBible()}catch(e){show(`${back}<h1>La Bible</h1><p>La Bible n’a pas pu se charger. Vérifie ta connexion, puis réessaie.</p><div class="row"><button class="btn" data-a="re">Réessayer</button></div>`,{re:bible});return}}
+ let last=null;try{last=JSON.parse(localStorage.getItem('priere-bible'))}catch(e){}
+ const grid=(a,b)=>`<div class="books">${BB.slice(a,b).map((x,k)=>`<button data-a="bk" data-v="${a+k}">${esc(x[0])}</button>`).join('')}</div>`;
+ show(`${back}<h1>La Bible</h1><form id="bf" class="srch" role="search"><input id="bq" type="search" placeholder="pardon, ou Jean 3,16" aria-label="Rechercher un mot ou une référence dans la Bible" autocomplete="off" enterkeyhint="search"><button class="btn">Rechercher</button></form><p class="small">Cherche un ou plusieurs mots, ou tape une référence comme « Ps 23 » ou « Jean 3,16 ».</p>${Array.isArray(last)&&BB[last[0]]&&BB[last[0]][1][last[1]]?`<button class="back" data-a="last">Reprendre ma lecture : ${esc(bk(last[0]))} ${last[1]+1}</button>`:''}<h2>Ancien Testament</h2>${grid(0,46)}<h2>Nouveau Testament</h2>${grid(46,73)}<p class="small">Traduction du chanoine Augustin Crampon, édition de 1923. Le nom « Yahweh » y est rendu par « le Seigneur ». Les psaumes suivent la numérotation hébraïque, entre parenthèses dans les missels : le psaume 23 est le psaume 22 (23).</p>`,
+ {bk:v=>bbook(+v),last:()=>chap(last[0],last[1])});
+ $('#bf').onsubmit=e=>{e.preventDefault();const q=$('#bq').value.trim();if(q)find(q)}}
+function bbook(i){const n=BB[i][1].length;if(n===1)return chap(i,0);
+ show(`<button class="back" data-a="bib">Retour à la Bible</button><h1>${esc(bk(i))}</h1><p class="lead">${n} chapitres</p><div class="chs">${Array.from({length:n},(_,c)=>`<button data-a="ch" data-v="${c}" aria-label="Chapitre ${c+1}">${c+1}</button>`).join('')}</div>`,{bib:bible,ch:v=>chap(i,+v)})}
+function chap(i,c,vh=-1,ws=[],ret){try{localStorage.setItem('priere-bible',JSON.stringify([i,c]))}catch(e){}
+ const vs=BB[i][1][c],n=BB[i][1].length;
+ show(`<button class="back" data-a="up">${ret?'Retour aux résultats':n>1?'Retour aux chapitres':'Retour à la Bible'}</button><h1>${esc(bk(i))}${n>1?' '+(c+1):''}</h1><div class="txt">${vs.map((v,k)=>`<p id="v${k+1}"${k===vh?' class="hit"':''}><sup>${k+1}</sup>${hl(v,ws)}</p>`).join('')}</div><div class="row">${c>0?'<button class="btn alt" data-a="pv">Chapitre précédent</button>':''}${c<n-1?'<button class="btn" data-a="nx">Chapitre suivant</button>':''}</div>`,
+ {up:()=>ret?ret():n>1?bbook(i):bible(),pv:()=>chap(i,c-1),nx:()=>chap(i,c+1)});
+ if(vh>=0){const e=$('#v'+(vh+1));if(e)e.scrollIntoView({block:'center'})}}
+function find(q){const r=ref(q);if(r)return r[1]<0?bbook(r[0]):chap(r[0],r[1],r[2]);
+ const ws=[...new Set(nrm(q).split(/[^a-z0-9]+/).filter(w=>w.length>1))],res=[];
+ const wr=ws.map(w=>new RegExp('(^|[^a-z0-9])'+w));if(ws.length)BN.forEach((b,i)=>b.forEach((ch,c)=>ch.forEach((v,k)=>{if(wr.every(x=>x.test(v)))res.push([i,c,k])})));
+ const ex=ws.map(w=>new RegExp('(^|[^a-z0-9])'+w+'($|[^a-z0-9])')),ph=ws.join(' '),sc=([i,c,k])=>{const v=BN[i][c][k];return (ws.length>1&&v.includes(ph)?10:0)+ex.filter(x=>x.test(v)).length};
+ res.forEach(r=>r.push(sc(r)));res.sort((a,b)=>b[3]-a[3]);
+ results(q,ws,res,100,BB.findIndex(b=>key(b[0])===key(q)))}
+function results(q,ws,res,lim,bm,at=0){const N=res.length,again=()=>results(q,ws,res,lim,bm);
+ show(`<button class="back" data-a="bib">Retour à la Bible</button><h1>${esc(q)}</h1>${bm>=0?`<button class="back" data-a="obk">Ouvrir le livre ${esc(bk(bm))}</button>`:''}<p class="lead">${N?N+(N>1?' versets trouvés':' verset trouvé'):'Aucun verset trouvé. Essaie un autre mot, ou une forme plus courte : « pardon » trouve aussi « pardonner ».'}</p><div class="list">${res.slice(0,lim).map(([i,c,k],j)=>`<button class="vr" data-a="go" data-v="${j}"><b>${esc(bk(i))} ${c+1}, ${k+1}</b><span>${hl(BB[i][1][c][k],ws)}</span></button>`).join('')}</div>${N>lim?`<div class="row"><button class="btn alt" data-a="more">Afficher ${Math.min(100,N-lim)} versets de plus</button></div>`:''}`,
+ {bib:bible,obk:()=>bbook(bm),go:v=>{const [i,c,k]=res[+v];chap(i,c,k,ws,()=>results(q,ws,res,lim,bm,+v))},more:()=>results(q,ws,res,lim+100,bm,lim)});
+ if(at){const e=panel.querySelector('[data-v="'+at+'"]');if(e)e.scrollIntoView({block:'center'})}}
+const MENU=[['examen','Examen de conscience',G('#1f4aa8','#2c63c9','<path d="M41 62H59V108H41Z" fill="#f7f3ea"/><path d="M50 28Q62 44 58 52Q50 62 42 52Q38 44 50 28Z" fill="#f2b53c"/><path d="M32 108H68V114H32Z" fill="#8a5a2c"/>')],
+['chapelet','Chapelet',G('#8f1230','#b5182f',Array.from({length:14},(_,i)=>{const a=Math.PI/2+i*Math.PI/7;return `<circle cx="${(50+24*Math.cos(a)).toFixed(1)}" cy="${(52+24*Math.sin(a)).toFixed(1)}" r="4.600" fill="#f6cf5c"/>`}).join('')+'<path d="M47 82H53V90H61V96H53V112H47V96H39V90H47Z" fill="#f7f3ea"/>')],
+['croix','Chemin de croix',G('#5b2c7c','#75409a','<path d="M8 104Q50 76 92 104V120H8Z" fill="#3f6b45"/><path d="M46 36H54V50H68V58H54V90H46V58H32V50H46Z" fill="#f6cf5c"/><path d="M21 64H25V70H31V74H25V98H21V74H15V70H21ZM75 64H79V70H85V74H79V98H75V74H69V70H75Z" fill="#b97b40" stroke-width="1.600"/>')],
+['prieres','Prières',G('#1f6e70','#2f8a88','<path d="M50 56Q34 46 18 52V96Q34 90 50 100Q66 90 82 96V52Q66 46 50 56Z" fill="#f7f3ea"/><path d="M50 56V100" fill="none"/><path d="M63 60H69V67H75V72H69V86H63V72H57V67H63Z" fill="#b5182f" stroke-width="1.400"/>')],
+['confession','Préparer ma confession',G('#173378','#1f4aa8','<path d="M46 54H54V82H70V90H62V96H70V104H54V110H46Z" fill="#f6cf5c"/><path d="M50 24A16 16 0 1 1 49.900 24ZM50 33A7 7 0 1 0 50.100 33Z" fill="#f6cf5c" fill-rule="evenodd"/>')],
+['carnet','Mon carnet',G('#a8541f','#cf7a2c','<path d="M26 58H70V110H26Z" fill="#f7f3ea"/><path d="M33 72H56M33 82H60M33 92H52" fill="none"/><path d="M82 30Q60 40 54 76L50 90L60 80Q82 64 82 30Z" fill="#2c63c9"/>')],
+['bible','La Bible',G('#8f6a12','#b8891c',pa('M32 39H76V111H32Z','#5e0f1d')+pa('M30 36H72V107H30Z',WH,1.8)+pa('M68 40H72M68 103L71 106M33 102V107','none',1.2)+pa('M26 32H68V102H26Z','#7a1426')+pa('M26 32H33V102H26Z','#5e0f1d',1.8)+pa('M48 44H54V56H64V62H54V88H48V62H38V56H48Z',GD))]];
+let deep=false;addEventListener('popstate',()=>{if(deep){deep=false;home()}});
+function home(){document.body.className='';light(1);
+ const v=book.find(b=>b.r.Engagement&&!b.ok);
+ show(`<div><h1>Vitrail</h1><p class="lead">Prends un moment avec Dieu.</p></div>${v?`<div class="vow"><p class="small">Ton engagement du ${esc(day(v.t))}</p><q>${esc(v.r.Engagement)}</q><div class="row"><button class="btn alt" data-a="ok">Je l’ai tenu</button></div></div>`:''}<nav id="arcade" aria-label="Rubriques">${MENU.map(m=>`<button data-a="go" data-v="${m[0]}">${m[2]}<span>${m[1]}</span></button>`).join('')}</nav>`,
+ {go:k=>{document.body.className='in';if(!deep){try{history.pushState({v:1},'');deep=true}catch(e){}}R[k]()},ok:()=>{v.ok=1;save();home()}})}
+function examen(i=0,r={}){const e=EX[i],keep=()=>{const a=$('#txt');if(a)r[e.f]=a.value.trim()};
+ light((i+1)/8);
+ show(`${back}${bar(i,7)}<h1 id="q">${e.t}</h1>${e.s?`<p class="lead">${e.s}</p>`:''}${e.f?`<textarea id="txt" aria-labelledby="q" placeholder="Écris ici, si tu le souhaites">${esc(r[e.f]||'')}</textarea>`:''}${nav(i,i===6?'Fin':'Suivant')}`,
+ {next:()=>{keep();i<6?examen(i+1,r):fin(r)},prev:()=>{keep();examen(i-1,r)}})}
+function fin(r){light(1);const any=Object.values(r).some(Boolean);
+ show(`<h1>Va en paix</h1><p class="lead">${any?'Veux-tu garder ce que tu as écrit ? Ton engagement te sera rappelé demain sur l’accueil.':'Ton examen est terminé.'}</p><div class="row">${any?'<button class="btn" data-a="keep">Garder dans mon carnet</button><button class="btn alt" data-a="home">Ne rien garder</button>':'<button class="btn" data-a="home">Revenir au menu</button>'}</div>`,
+ {keep:()=>{book.unshift({t:Date.now(),r});save();carnet()}})}
+function chapelet(){rosary();const d=new Date().getDay(),[n,l]=M['gjdgldj'[d]];
+ show(`${back}<div><h1>Mystères ${n}</h1><p class="lead">Ceux du ${new Date().toLocaleDateString('fr-FR',{weekday:'long'})}. Prie le chapelet entier, ou choisis un mystère pour une seule dizaine.</p></div><div class="row"><button class="btn" data-a="all">Chapelet entier</button></div><div class="list">${l.map((m,i)=>`<button class="mrow" data-a="one" data-v="${i}">${G(...MT[m][3])}<span>${m}</span></button>`).join('')}</div>`,
+ {all:()=>grain(0,steps(l,n)),one:v=>grain(0,steps(l,n,+v))})}
+function steps(l,n,only){const s=[],add=(b,k,t,c)=>s.push({b,k,t,c}),one=only!==undefined;
+ add(0,'signe');
+ if(!one){add(0,'credo');add(1,'pater');['Pour la foi','Pour l’espérance','Pour la charité'].forEach((t,i)=>add(i+2,'ave',t,i+1));add(5,'gloria')}
+ l.forEach((m,d)=>{if(one&&d!==only)return;const z=5+d*11,start=d?z:60;
+  s.push({b:start,m,t:['Premier','Deuxième','Troisième','Quatrième','Cinquième'][d]+' mystère '+n});
+  add(start,'pater',m);for(let i=1;i<=10;i++)add(z+i,'ave',m,i);add(d<4?z+11:60,'gloria',m)});
+ add(60,'salve');return s}
+function grain(i,s){const e=s[i];if(mode!=='r')rosary();
+ stage.querySelectorAll('.bead').forEach(b=>{const k=+b.dataset.i;b.classList.toggle('now',k===e.b);b.classList.toggle('done',k!==e.b&&s.slice(0,i).some(x=>x.b===k))});
+ $('#cnt').textContent=e.c||'';
+ show(`${back}${e.m?mys(e):`<div>${e.t?`<p class="lead">${e.t}</p>`:''}<h1>${P[e.k][0]}</h1></div><p class="pray">${P[e.k][1]}</p>`}${nav(i,i===s.length-1?'Fin':'Suivant')}`,
+ {next:()=>{if(i<s.length-1)grain(i+1,s);else{light(1);show(`<h1>Amen</h1><p class="lead">Ta prière est confiée à Marie.</p><div class="row"><button class="btn" data-a="home">Revenir au menu</button></div>`)}},prev:()=>grain(i-1,s)})}
+function croix(i=0){light(1-(i+1)/14);const s=ST[i];
+ show(`${back}${bar(i,14)}<div class="station">${G(...SA[i])}<div><p class="lead">Station ${i+1} sur 14</p><h1>${s[0]}</h1></div></div><p class="pray">Nous t’adorons, ô Christ, et nous te bénissons,
+car Tu as racheté le monde par Ta sainte Croix.</p><p>${s[1]}</p>${nav(i,i===13?'Fin':'Suivant')}`,
+ {next:()=>{if(i<13)croix(i+1);else{light(1);show('<h1>Il est ressuscité</h1><p class="lead">La croix n’est pas la fin du chemin.</p><div class="row"><button class="btn" data-a="home">Revenir au menu</button></div>')}},prev:()=>croix(i-1)})}
+function prieres(){light(1);show(`${back}<h1>Prières</h1><div class="list">${Object.values(P).map(p=>`<details><summary>${p[0]}</summary><p class="pray">${p[1]}</p>${p[2]?`<p class="small">${p[2]}</p>`:''}</details>`).join('')}</div>`)}
+const CF=[['Envers Dieu',['Ai-je négligé la prière ?','Ai-je manqué la messe du dimanche sans raison grave ?','Ai-je manqué de confiance en Lui dans les difficultés ?','Ai-je fait passer autre chose avant Lui ?']],['Envers mon prochain',['Ai-je blessé quelqu’un par mes paroles ou mes actes ?','Ai-je refusé de pardonner ?','Ai-je menti, jugé ou médit ?','Ai-je ignoré quelqu’un qui avait besoin de moi ?']],['Envers moi-même',['Ai-je cédé à la paresse ou au découragement ?','Ai-je manqué de maîtrise de moi ?','Ai-je agi par orgueil ou par envie ?','Ai-je abîmé ma santé ou mis ma vie en danger par des excès ?']]];
+function confession(i=0,c={}){light((i+1)/5);
+ const body=i<3?`<h1>${CF[i][0]}</h1><p class="lead">Coche ce que tu veux confier au prêtre.</p><div>${CF[i][1].map((q,k)=>`<label class="ck"><input type="checkbox" id="c${i}${k}" ${c[i+'-'+k]?'checked':''}><span>${q}</span></label>`).join('')}</div>`
+ :(()=>{const l=CF.flatMap((g,a)=>g[1].filter((_,k)=>c[a+'-'+k]));return `<h1>Avec le prêtre</h1>${l.length?`<div class="vow"><p class="small">Ce que tu as coché</p>${l.map(x=>`<p>${x}</p>`).join('')}</div>`:''}<p>Après le signe de croix, dis depuis quand tu ne t’es pas confessé, puis confie simplement tes péchés. Le prêtre te donne un conseil et une pénitence. Tu dis l’acte de contrition, puis il te donne l’absolution.</p><h2>Acte de contrition</h2><p class="pray">${P.contrition[1]}</p><p class="small">Rien de cette page n’est enregistré.</p>`})();
+ const keep=()=>{if(i<3)CF[i][1].forEach((_,k)=>c[i+'-'+k]=$('#c'+i+k).checked)};
+ show(`${back}${bar(i,4)}${body}${nav(i,i===3?'Fin':'Suivant')}`,{next:()=>{keep();i<3?confession(i+1,c):home()},prev:()=>{keep();confession(i-1,c)}})}
+function carnet(ask=-1){light(1);show(`${back}<h1>Mon carnet</h1>${book.length?`<div class="list">${book.map((b,i)=>`<div class="entry"><h2>${esc(day(b.t))}</h2>${Object.entries(b.r).filter(x=>x[1]).map(x=>`<p><b>${esc(x[0])}${x[0]==='Engagement'&&b.ok?', tenu':''}</b>${esc(x[1])}</p>`).join('')}<div class="row">${ask===i?`<button class="btn" data-a="del" data-v="${i}">Supprimer définitivement</button><button class="btn alt" data-a="no">Annuler</button>`:`<button class="back" data-a="ask" data-v="${i}">Supprimer</button>`}</div></div>`).join('')}</div>`:'<p>Ton carnet est vide. Fais ton premier examen de conscience, puis choisis de le garder.</p><div class="row"><button class="btn" data-a="ex">Commencer l’examen</button></div>'}<p class="small">${kept?'Tes écrits restent dans ce navigateur, sur cet appareil. Ils ne sont envoyés à personne.':'Ce navigateur refuse l’enregistrement : tes écrits disparaîtront à la fermeture.'}</p>`,
+ {ask:v=>carnet(+v),no:()=>carnet(),del:v=>{book.splice(+v,1);save();carnet()},ex:()=>examen()})}
+const R={examen:()=>examen(),chapelet,croix:()=>croix(),prieres,confession:()=>confession(),carnet:()=>carnet(),bible};
+home();
+}
+</script>
+<script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
